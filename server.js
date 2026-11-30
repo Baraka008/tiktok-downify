@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const { randomUUID } = require("node:crypto");
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 const YTDLP = process.env.YTDLP_PATH || "yt-dlp";
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DOWNLOADS_DIR = path.join(__dirname, "downloads");
@@ -19,6 +19,7 @@ const allowedOrigins = new Set([
   `http://localhost:${PORT}`,
   `http://127.0.0.1:${PORT}`,
   `http://[::1]:${PORT}`,
+  ...(process.env.FRONTEND_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean),
 ]);
 
 fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
@@ -221,6 +222,19 @@ function serveStatic(res, fileName) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) return sendJson(res, 403, { error: "This website is not allowed to use the API." });
+    res.writeHead(204);
+    return res.end();
+  }
+
   const requestUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
   if (req.method === "GET" && requestUrl.pathname === "/") {
@@ -231,7 +245,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "POST" && requestUrl.pathname === "/api/download") {
     try {
-      if (req.headers.origin && !allowedOrigins.has(req.headers.origin)) {
+      if (origin && !allowedOrigins.has(origin)) {
         return sendJson(res, 403, { error: "Cross-origin download requests are not allowed." });
       }
       const body = await readJson(req);
