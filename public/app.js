@@ -13,6 +13,7 @@ const fileLink = document.querySelector("#file-link");
 pasteButton.addEventListener("click", async () => {
   try {
     urlInput.value = await navigator.clipboard.readText();
+    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
     urlInput.focus();
   } catch {
     errorMessage.textContent = "Clipboard access is unavailable. Paste your link into the field.";
