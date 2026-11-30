@@ -1,2 +1,2 @@
-// Set this to the public Render service URL, with no trailing slash.
-window.CLIPDROP_API_BASE = "https://REPLACE-WITH-RENDER-SERVICE.onrender.com";
+// Public Render API endpoint.
+window.CLIPDROP_API_BASE = "https://clipdrop-api-inu6.onrender.com";
