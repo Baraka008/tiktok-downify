@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <title>Clipdrop — Video Downloader</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Clipdrop home">
+          <span class="brand-mark" aria-hidden="true">c</span>
+          <span>clipdrop<span class="brand-dot">.</span></span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> Private and local</span>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR SAVES, SIMPLIFIED</div>
+        <h1 id="page-title">Keep the videos<br>you <span class="accent">love.</span></h1>
+        <p class="intro">Save a video from TikTok or YouTube to your device in just a few clicks.</p>
+
+        <form class="download-card" id="download-form">
+          <label class="field-label" for="video-url">VIDEO LINK</label>
+          <div class="url-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.36 0l3-3A4.5 4.5 0 0 0 13 4.14l-1.72 1.72M14 10.5a4.5 4.5 0 0 0-6.36 0l-3 3A4.5 4.5 0 0 0 11 19.86l1.72-1.72" /></svg>
+            <input id="video-url" name="url" type="url" placeholder="Paste a YouTube or TikTok link" autocomplete="url" required>
+            <button type="button" class="paste-button" id="paste-button">PASTE</button>
+          </div>
+
+          <div class="options-row">
+            <fieldset class="format-picker">
+              <legend class="field-label">SAVE AS</legend>
+              <label class="format-option">
+                <input type="radio" name="format" value="video" checked>
+                <span>Video</span>
+              </label>
+              <label class="format-option">
+                <input type="radio" name="format" value="audio">
+                <span>Audio only</span>
+              </label>
+            </fieldset>
+            <button class="download-button" type="submit">
+              <span>Download</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3.5 13.5v2A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-2" /></svg>
+            </button>
+          </div>
+          <p class="error-message" id="error-message" role="alert" hidden></p>
+          <section class="job-status" id="job-status" aria-live="polite" hidden>
+            <div class="status-heading">
+              <span id="job-message">Preparing your download…</span>
+              <span id="job-percent"></span>
+            </div>
+            <div class="progress-track"><span id="progress-bar"></span></div>
+            <a class="file-link" id="file-link" hidden>Download file <span aria-hidden="true">↗</span></a>
+          </section>
+          <p class="card-footnote"><span aria-hidden="true">✦</span> Files are processed locally and saved on this device.</p>
+        </form>
+
+        <p class="legal-note">Only download content you own or have permission to save. This tool does not bypass login restrictions, paywalls, or DRM.</p>
+      </section>
+
+      <footer class="footer">
+        <span>MADE FOR YOUR PERSONAL LIBRARY</span>
+        <span class="footer-icons" aria-label="Supported services">
+          <span aria-hidden="true">▶</span>
+          <span aria-hidden="true">♪</span>
+        </span>
+      </footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
