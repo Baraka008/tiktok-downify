@@ -243,6 +243,84 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && ["/app.js", "/styles.css"].includes(requestUrl.pathname)) {
     return serveStatic(res, requestUrl.pathname.slice(1));
   }
+
+  if (req.method === "POST" && requestUrl.pathname === "/api/preview") {
+    try {
+      if (origin && !allowedOrigins.has(origin)) {
+        return sendJson(res, 403, { error: "Cross-origin preview requests are not allowed." });
+      }
+      const body = await readJson(req);
+      if (!body || typeof body.url !== "string" || !isAllowedVideoUrl(body.url)) {
+        return sendJson(res, 400, { error: "Enter an HTTPS link from YouTube or TikTok." });
+      }
+
+      const preview = await new Promise((resolve, reject) => {
+        const child = spawn(YTDLP, [
+          "--skip-download",
+          "--no-playlist",
+          "--no-warnings",
+          "--no-call-home",
+          "--print",
+          "%(title)s\\t%(thumbnail)s\\t%(duration_string)s\\t%(uploader)s",
+          "--",
+          body.url,
+        ], { windowsHide: true });
+        let stdout = "";
+        let stderr = "";
+        let settled = false;
+        const finish = (error, value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          if (error) reject(error);
+          else resolve(value);
+        };
+        const timeout = setTimeout(() => {
+          child.kill("SIGTERM");
+          finish(Object.assign(new Error("Preview took too long. Try again."), { statusCode: 504 }));
+        }, 25000);
+        child.stdout.on("data", (chunk) => {
+          stdout += chunk.toString();
+          if (stdout.length > 65536) {
+            child.kill("SIGTERM");
+            finish(Object.assign(new Error("The video information was too large."), { statusCode: 502 }));
+          }
+        });
+        child.stderr.on("data", (chunk) => { stderr = (stderr + chunk.toString()).slice(-2000); });
+        child.on("error", (error) => finish(Object.assign(
+          new Error(error.code === "ENOENT" ? "yt-dlp is not installed on the server." : "Could not start video preview."),
+          { statusCode: 503 },
+        )));
+        child.on("close", (code) => {
+          if (settled) return;
+          if (code !== 0) {
+            return finish(Object.assign(
+              new Error("Couldn't read this video's details. Check the link and try again."),
+              { statusCode: 422 },
+            ));
+          }
+          const line = stdout.trim().split(/\\r?\\n/).filter(Boolean).at(-1) || "";
+          const [title, thumbnail, duration, uploader] = line.split("\\t");
+          if (!title) return finish(Object.assign(new Error("No video details were returned for this link."), { statusCode: 422 }));
+          let safeThumbnail = "";
+          try {
+            const parsed = new URL(thumbnail || "");
+            if (parsed.protocol === "https:") safeThumbnail = parsed.href;
+          } catch {}
+          finish(null, {
+            title: title.slice(0, 300),
+            thumbnail: safeThumbnail,
+            duration: (duration || "").slice(0, 40),
+            uploader: (uploader || "").slice(0, 120),
+          });
+        });
+      });
+      return sendJson(res, 200, { preview });
+    } catch (error) {
+      return sendJson(res, error.statusCode || 400, { error: error.message });
+    }
+  }
+
   if (req.method === "POST" && requestUrl.pathname === "/api/download") {
     try {
       if (origin && !allowedOrigins.has(origin)) {
