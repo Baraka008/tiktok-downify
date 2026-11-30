@@ -299,8 +299,8 @@ const server = http.createServer(async (req, res) => {
               { statusCode: 422 },
             ));
           }
-          const line = stdout.trim().split(/\\r?\\n/).filter(Boolean).at(-1) || "";
-          const [title, thumbnail, duration, uploader] = line.split("\\t");
+          const line = stdout.trim().split(String.fromCharCode(10)).filter(Boolean).at(-1) || "";
+          const [title, thumbnail, duration, uploader] = line.split(String.fromCharCode(9));
           if (!title) return finish(Object.assign(new Error("No video details were returned for this link."), { statusCode: 422 }));
           let safeThumbnail = "";
           try {
