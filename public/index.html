@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11131a">
     <title>Clipdrop — Video Downloader</title>
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/styles.css">\n    <link rel="stylesheet" href="/preview.css">
   </head>
   <body>
     <main class="shell">
@@ -30,7 +30,20 @@
             <button type="button" class="paste-button" id="paste-button">PASTE</button>
           </div>
 
-          <div class="options-row">
+
+          <section class="preview-card" id="video-preview" aria-live="polite" hidden>
+            <div class="preview-image-wrap">
+              <img id="preview-thumbnail" alt="" loading="lazy">
+              <span class="preview-duration" id="preview-duration"></span>
+            </div>
+            <div class="preview-details">
+              <span class="preview-kicker">VIDEO PREVIEW</span>
+              <h2 id="preview-title"></h2>
+              <p id="preview-uploader"></p>
+            </div>
+          </section>
+          <p class="preview-hint" id="preview-hint" hidden></p>
+\n          <div class="options-row">
             <fieldset class="format-picker">
               <legend class="field-label">SAVE AS</legend>
               <label class="format-option">
@@ -70,6 +83,7 @@
         </span>
       </footer>
     </main>
-    <script src="/app.js" defer></script>
+    <script src="/config.js" defer></script>
+    <script src="/preview.js" defer></script>\n    <script src="/app.js" defer></script>
   </body>
 </html>

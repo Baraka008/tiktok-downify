@@ -1,0 +1,19 @@
+.preview-card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 15px;
+  align-items: center;
+  margin-top: 17px;
+  padding: 12px;
+  border: 1px solid rgba(167, 149, 255, .25);
+  border-radius: 10px;
+  background: rgba(167, 149, 255, .055);
+}
+.preview-image-wrap { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 7px; background: #10121a; }
+.preview-image-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.preview-duration { position: absolute; right: 6px; bottom: 6px; padding: 3px 6px; border-radius: 4px; color: #fff; background: rgba(0,0,0,.78); font-size: 10px; font-variant-numeric: tabular-nums; }
+.preview-kicker { color: #b8aaff; font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.preview-details h2 { margin: 6px 0; color: #f2f0fa; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.preview-details p { margin: 0; color: #9293a0; font-size: 11px; }
+.preview-hint { margin: 10px 0 0; color: #ffb2a6; font-size: 11px; line-height: 1.5; }
+@media (max-width: 420px) { .preview-card { grid-template-columns: 112px minmax(0,1fr); gap: 11px; padding: 9px; } }

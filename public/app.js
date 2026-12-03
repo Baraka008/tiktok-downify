@@ -1,3 +1,4 @@
+const API_BASE = (window.CLIPDROP_API_BASE || "").replace(/\\/$/, "");
 const form = document.querySelector("#download-form");
 const urlInput = document.querySelector("#video-url");
 const pasteButton = document.querySelector("#paste-button");
@@ -12,6 +13,7 @@ const fileLink = document.querySelector("#file-link");
 pasteButton.addEventListener("click", async () => {
   try {
     urlInput.value = await navigator.clipboard.readText();
+    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
     urlInput.focus();
   } catch {
     errorMessage.textContent = "Clipboard access is unavailable. Paste your link into the field.";
@@ -28,7 +30,7 @@ function showJob(job) {
   progressBar.style.width = `${job.progress || 0}%`;
 
   if (job.status === "completed") {
-    fileLink.href = `/downloads/${encodeURIComponent(job.fileName)}`;
+    fileLink.href = `${API_BASE}/downloads/${encodeURIComponent(job.fileName)}`;
     fileLink.hidden = false;
   }
   if (job.status === "failed") {
@@ -40,7 +42,7 @@ function showJob(job) {
 async function watchJob(jobId) {
   while (true) {
     await new Promise((resolve) => setTimeout(resolve, 1200));
-    const response = await fetch(`/api/jobs/${jobId}`);
+    const response = await fetch(`${API_BASE}/api/jobs/${jobId}`);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not check download status.");
     showJob(data.job);
@@ -57,7 +59,7 @@ form.addEventListener("submit", async (event) => {
 
   const format = new FormData(form).get("format");
   try {
-    const response = await fetch("/api/download", {
+    const response = await fetch(`${API_BASE}/api/download`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: urlInput.value.trim(), format }),
